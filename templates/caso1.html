@@ -3,10 +3,9 @@
 {% block content %}
   <h2 class="fw-bold mb-3">Caso 1 · Derivadas Finitas</h2>
 
-  <!-- Video explicativo -->
+  <!-- Video explicativo principal -->
   <div class="card shadow-sm mb-4">
     <div class="card-body text-center">
-      <h5 class="card-title mb-3">Video explicativo sobre el gradiente térmico</h5>
       <div class="ratio ratio-16x9">
         <iframe 
           src="https://www.youtube.com/embed/CwEVzNPTE6s" 
@@ -61,7 +60,7 @@
     </div>
   </div>
 
-  <div class="card shadow-sm mt-4">
+  <div class="card shadow-sm mt-4 mb-5">
     <div class="card-body">
       <h5 class="card-title">Tabla de datos</h5>
       <div class="table-responsive">
@@ -94,6 +93,20 @@
       </div>
     </div>
   </div>
+
+  <!-- Segundo video al final -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body text-center">
+      <div class="ratio ratio-16x9">
+        <iframe 
+          src="https://www.youtube.com/embed/a-Tx4stFYT8" 
+          title="Video complementario gradiente térmico" 
+          allowfullscreen>
+        </iframe>
+      </div>
+    </div>
+  </div>
+
 {% endblock %}
 
 {% block scripts %}
@@ -127,7 +140,10 @@
     data: { labels, datasets: [{label: 'dT/dy (°C/m)', data: dTdy, tension: 0.2}]},
     options: {
       responsive: true,
-      scales: { x: { title: { display: true, text: 'x (m)' } }, y: { title: { display: true, text: 'dT/dy (°C/m)' } } }
+      scales: { 
+        x: { title: { display: true, text: 'x (m)' } }, 
+        y: { title: { display: true, text: 'dT/dy (°C/m)' } } 
+      }
     }
   });
 
@@ -136,8 +152,35 @@
     data: { labels, datasets: [{label: 'M (N·m/m)', data: M, tension: 0.2}]},
     options: {
       responsive: true,
-      scales: { x: { title: { display: true, text: 'x (m)' } }, y: { title: { display: true, text: 'M (N·m/m)' } } }
+      scales: { 
+        x: { title: { display: true, text: 'x (m)' } }, 
+        y: { title: { display: true, text: 'M (N·m/m)' } } 
+      }
     }
   });
 </script>
+
+
+
+
+  <div class="card shadow-sm mt-4 mb-5">
+    <div class="card-body">
+      <h5>Bibliografia</h5>
+      <p>Gere, J., & Timoshenko, S. (1999). Mechanics of Materials. PWS Publishing Company.
+
+Hibbeler, R. C. (2017). Resistencia de materiales. Pearson.
+
+Timoshenko, S. P. (1951). Theory of Elastic Stability. McGraw-Hill.
+
+Boley, B. A., & Weiner, J. H. (1960). Theory of Thermal Stresses. Wiley.
+
+Ugural, A. (2018). Stresses in Plates and Shells. McGraw-Hill.
+
+AASHTO. LRFD Bridge Design Specifications.
+
+CEN (2006). Eurocode 3 – Design of Steel Structures.
+
+NSR-22 (2021). Reglamento Colombiano de Construcción Sismo Resistente.</p>
+      </div>
+  </div>
 {% endblock %}
