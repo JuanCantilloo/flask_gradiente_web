@@ -1,0 +1,273 @@
+
+# Documentación del Proyecto: Gradiente Térmico en Viga (Flask + Bootstrap + Chart.js)
+
+Autor: *Juan José Cantillo*  
+Framework: **Flask 3**, **Bootstrap 5**, **Chart.js 4**  
+Archivos clave: `app.py`, `templates/base.html`, `templates/index.html`, `templates/caso1.html`, `templates/caso2.html`, `static/css/custom.css`
+
+---
+
+## 1) Descripción General
+
+Este proyecto implementa una **página web dinámica** para estudiar el **gradiente térmico** en una viga metálica expuesta al sol, utilizando dos enfoques:
+
+- **Caso 1 – Derivadas Finitas**: visualiza series medidas (Ttop, Tbot, dT/dy, κ, M) y resume parámetros físicos.  
+- **Caso 2 – Integración Numérica**: calcula la **temperatura promedio** a partir de una función analítica T(x), aplicando **Trapecio Compuesto** y **Simpson 1/3 Compuesto**.
+
+La interfaz está construida con **Jinja (Flask)** y **Bootstrap**, y los gráficos se dibujan con **Chart.js**.
+
+---
+
+## 2) Estructura del Proyecto
+
+```
+flask_gradiente_web/
+├─ app.py
+├─ requirements.txt
+├─ README.txt
+├─ static/
+│  └─ css/
+│     └─ custom.css
+└─ templates/
+   ├─ base.html
+   ├─ index.html
+   ├─ caso1.html
+   └─ caso2.html
+```
+
+### 2.1 `base.html`
+Plantilla base con:
+- Navbar (enlaces a Inicio, Caso 1, Caso 2).
+- Carga de **Bootstrap** (CSS/JS) por CDN.
+- Carga de **Chart.js** (UMD) por CDN.
+- Bloques Jinja: `{% block title %}`, `{% block content %}`, `{% block scripts %}`.
+
+### 2.2 `index.html`
+Portada con la **información del documento**: introducción, contexto, metodología, conclusiones, y botones de navegación a ambos casos.
+
+### 2.3 `caso1.html`
+Vista del **Caso 1** con:
+- 3 gráficos: **Ttop/Tbot**, **dT/dy**, **M(x)**.
+- Tabla con (x, Ttop, Tbot, Tavg, dT/dy, κ, M).
+- Muestra parámetros físicos (t, b, E, α, h).
+
+### 2.4 `caso2.html`
+Vista del **Caso 2** con:
+- Formulario para **n** (segmentos).
+- Gráfico de **T(x)**.
+- Resultados de las integrales y **Tprom** por Trapecio y Simpson 1/3.
+- Tabla (x, T(x)).
+
+---
+
+## 3) Rutas Flask y Flujo de Datos
+
+### 3.1 `/` → `index()`
+Renderiza `index.html` (portada). No realiza cálculos; solo muestra contenido informativo y navegación.
+
+### 3.2 `/caso1` → `caso1()`
+1. Llama a `build_case1_rows()` para construir la tabla con las columnas: `x, Ttop, Tbot, Tavg, dTdy, kappa, M`.
+2. Prepara listas **labels** y **series** para gráficos:
+   - `chart_labels = [x0, x1, ...]`
+   - `chart_ttop`, `chart_tbot`, `chart_dTdy`, `chart_M`
+3. Renderiza `caso1.html` con los datos para **Chart.js** y tabla HTML.
+
+### 3.3 `/caso2` → `caso2()`
+1. Lee `n` desde `request.args` (default 10).  
+2. Llama a `build_table_case2(n, L=5.0)` para obtener:
+   - `h = L/n`
+   - `rows = [{x, T}, ...]` con \( T(x) = 30 + 5 x^2 e^{-x/2} \)
+3. Calcula integrales:
+   - `Itrap = trapecio_compuesto(rows, h)`
+   - `Isimp = simpson13_compuesto(rows, h)` (solo si `n` es **par**; si no, retorna `None`)
+4. Calcula temperaturas promedio:
+   - `Tprom_trap = Itrap / L`
+   - `Tprom_simp = Isimp / L` (si `Isimp` no es `None`)
+5. Renderiza `caso2.html` con datos y resultados.
+
+---
+
+## 4) Funciones y Algoritmos
+
+### 4.1 `build_case1_rows()` – (Caso 1)
+**Propósito:** construir la tabla de datos a partir de los arreglos predefinidos en `CASE1` (provenientes del documento).  
+**Entrada:** ninguna (usa constantes `CASE1_POS` y `CASE1`).  
+**Salida:** lista de diccionarios, uno por posición `x`:
+```python
+[
+  {"x": 0, "Ttop": 35, "Tbot": 30, "Tavg": 32.5, "dTdy": 16.67, "kappa": -2e-4, "M": -94500},
+  ...
+]
+```
+**Uso:** la vista `/caso1` la usa para dibujar tablas y gráficas.
+
+> *Notas:* En esta implementación, `kappa` y `M` vienen **precalculados** para reproducir exactamente los valores del documento.
+
+---
+
+### 4.2 `Tfun(x)` – (Caso 2)
+**Propósito:** definir la función analítica de temperatura a lo largo de la viga:  
+\(
+T(x) = 30 + 5x^2 e^{-x/2}
+\)  
+**Entrada:** `x` (float, en metros).  
+**Salida:** `T(x)` (float, °C).  
+**Uso:** empleada por `build_table_case2()` para tabular la curva.
+
+---
+
+### 4.3 `build_table_case2(n: int, L: float = 5.0)` – (Caso 2)
+**Propósito:** discretizar el intervalo `[0, L]` en `n` segmentos y evaluar `T(x)` en cada nodo.  
+**Entradas:**
+- `n` (int): número de segmentos (**debe ser ≥ 2**).  
+- `L` (float): longitud de la viga (por defecto 5 m).  
+**Proceso:**
+1. Ajusta `n` a `max(2, int(n))` para evitar valores inválidos.  
+2. Calcula el **paso**: `h = L / n`.  
+3. Genera `rows = [{"x": i*h, "T": Tfun(i*h)} for i in range(n+1)]` redondeando (x,T) para presentación.  
+**Salida:** `(h, rows)`  
+**Uso:** la vista `/caso2` usa `rows` para tabla y gráfica, y `h` para las integrales.
+
+---
+
+### 4.4 `trapecio_compuesto(rows, h)` – (Caso 2)
+**Propósito:** aproximar la integral \(\int_0^L T(x) dx\) por **Regla del Trapecio Compuesta**.  
+**Entradas:**
+- `rows`: lista ordenada de nodos con `rows[i]["T"]`.  
+- `h`: paso uniforme.  
+**Fórmula:**
+\(
+I_T = rac{h}{2} \Big( T_0 + T_n + 2 \sum_{i=1}^{n-1} T_i \Big)
+\)  
+**Salida:** `I_T` (float).  
+**Uso:** cálculo de la **temperatura promedio** como `Tprom = I_T / L`.
+
+**Complejidad:** O(n) tiempo, O(1) memoria adicional.
+
+---
+
+### 4.5 `simpson13_compuesto(rows, h)` – (Caso 2)
+**Propósito:** aproximar la misma integral por **Regla de Simpson 1/3 Compuesta** (requiere `n` **par**).  
+**Entradas:**
+- `rows`: lista de nodos.  
+- `h`: paso.  
+**Condición:** si `n` es impar (número de segmentos), **retorna `None`**.  
+**Fórmula:**
+\(
+I_S = rac{h}{3} \Big( T_0 + T_n + 4 \sum_{i 	ext{ impar}} T_i + 2 \sum_{i 	ext{ par}} T_i \Big)
+\)  
+**Salida:** `I_S` (float) o `None` si `n` es impar.  
+**Uso:** cálculo de `Tprom_simp = I_S / L`.
+
+**Ventaja:** Error de truncamiento **O(h⁴)** (más preciso que Trapecio, O(h²)).
+
+---
+
+## 5) Gráficos con Chart.js
+
+Las vistas `caso1.html` y `caso2.html` reciben **listas JSON** para construir los gráficos. Ejemplo (Caso 1):
+```javascript
+const labels = {{ chart_labels|safe }};   // [0,1,2,3,4]
+const ttop   = {{ chart_ttop|safe }};     // [35,33,30,28,27]
+new Chart(document.getElementById('chartTemp'), {
+  type: 'line',
+  data: { labels, datasets: [{ label: 'T superior', data: ttop, tension: 0.2 }] }
+});
+```
+> `|safe` evita el escape de Jinja para que el array JSON sea válido en JS.
+
+---
+
+## 6) Validaciones, Errores y Buenas Prácticas
+
+- **Caso 2 – n par para Simpson:** si `n` es impar, `simpson13_compuesto` devuelve `None` y la vista muestra “n impar”.  
+- **Tipos y rangos:** `build_table_case2` fuerza `n ≥ 2`.  
+- **Rendimiento:** los cálculos son O(n) y están dentro del request; para `n` grande, considerar mover a tareas async o limitar `n`.  
+- **Separación de responsabilidades:** mantener funciones de cálculo en un módulo aparte (`services/num_methods.py`) si el proyecto crece.
+
+---
+
+## 7) Cómo Extender el Proyecto
+
+- **CSV/Excel:** agregar endpoints `/caso1/csv` y `/caso2/csv?n=...` para descargar tablas.  
+- **Nuevos modelos T(x):** parametrizar la función con query params o un formulario.  
+- **Curvatura y Momento dinámicos:** si se desea recalcular `κ` y `M` en el servidor, definir las fórmulas y derivadas según tu sección transversal (inercia I, relación κ ~ dT/dy, etc.).  
+- **Modo oscuro y branding SENA/Valledupar:** añadir clases Bootstrap y un logo en `base.html`/`index.html`.
+
+---
+
+## 8) Ejemplos de Uso
+
+- **Caso 1:** `GET /caso1`  
+  Renderiza gráficos y tabla con datos del documento.
+
+- **Caso 2:** `GET /caso2?n=10`  
+  Calcula con `n=10`:  
+  - Simpson 1/3 ≈ 178.8766 ⇒ `Tprom ≈ 35.7753 °C`  
+  - Trapecio ≈ 179.6679 ⇒ `Tprom ≈ 35.9336 °C`
+
+---
+
+## 9) Referencias Matemáticas (resumen)
+
+- **Trapecio Compuesto:** error ~ O(h²).  
+- **Simpson 1/3 Compuesto:** error ~ O(h⁴), requiere `n` par.  
+- **Modelado térmico:** el gradiente a través del espesor induce **curvatura κ** y **momento térmico M** (los valores del Caso 1 están precomputados acorde al documento).
+
+---
+
+## 10) Preguntas Frecuentes
+
+**¿Por qué Simpson no funciona con `n` impar?**  
+Porque el método 1/3 compone **parábolas** en **pares** de segmentos. Con `n` impar no se puede cubrir el intervalo con subintervalos de 2 en 2.
+
+**¿Dónde ajusto parámetros físicos (t, b, E, α)?**  
+En `CASE1["params"]` dentro de `app.py` (se muestran en la vista, pero no se usan en cálculos dinámicos aún).
+
+**¿Cómo cambio T(x)?**  
+Modifica `Tfun(x)` en `app.py`. Si cambias L, también ajusta `L` en `/caso2` y en la plantilla si lo muestras.
+
+---
+
+## 11) Posibles Docstrings para el Código
+
+```python
+def build_case1_rows():
+    """Construye filas tabulares para Caso 1 a partir de constantes.
+    Returns:
+        list[dict]: [{'x', 'Ttop', 'Tbot', 'Tavg', 'dTdy', 'kappa', 'M'}, ...]
+    """
+
+def Tfun(x: float) -> float:
+    """Función de temperatura analítica T(x) = 30 + 5 x^2 e^{-x/2}.
+    Args:
+        x (float): posición en metros.
+    Returns:
+        float: temperatura en °C.
+    """
+
+def build_table_case2(n: int, L: float = 5.0):
+    """Discretiza [0, L] con n segmentos y evalúa Tfun en nodos.
+    Returns:
+        tuple[float, list[dict]]: (h, rows) con rows=[{'x', 'T'}, ...]
+    """
+
+def trapecio_compuesto(rows, h):
+    """Integral compuesta por Trapecio sobre nodos uniformes.
+    Precondiciones: rows ordenados, h > 0.
+    Returns:
+        float: aproximación de ∫ T(x) dx.
+    """
+
+def simpson13_compuesto(rows, h):
+    """Integral compuesta por Simpson 1/3 (requiere n par).
+    Returns:
+        float | None: aproximación o None si n es impar.
+    """
+```
+---
+
+## 12) Licencia y Créditos
+
+- Datos y contexto: documento “Estudios de Casos” proporcionado por el usuario.  
+- Código de ejemplo: MIT (puedes reutilizar y adaptar con créditos).

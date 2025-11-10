@@ -1,0 +1,143 @@
+{% extends "base.html" %} 
+{% block title %}Caso 1 · Derivadas Finitas{% endblock %}
+{% block content %}
+  <h2 class="fw-bold mb-3">Caso 1 · Derivadas Finitas</h2>
+
+  <!-- Video explicativo -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body text-center">
+      <h5 class="card-title mb-3">Video explicativo sobre el gradiente térmico</h5>
+      <div class="ratio ratio-16x9">
+        <iframe 
+          src="https://www.youtube.com/embed/CwEVzNPTE6s" 
+          title="Gradiente térmico en viga" 
+          allowfullscreen>
+        </iframe>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Temperaturas a lo largo de la viga</h5>
+          <canvas id="chartTemp" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Parámetros</h5>
+          <dl class="row mb-0 small">
+            <dt class="col-7">Espesor t</dt><dd class="col-5">{{ '%.2f'|format(params.t) }} m</dd>
+            <dt class="col-7">Ancho b</dt><dd class="col-5">{{ '%.2f'|format(params.b) }} m</dd>
+            <dt class="col-7">Módulo E</dt><dd class="col-5">{{ '%.0f'|format(params.E/1e9) }} GPa</dd>
+            <dt class="col-7">Coef. dilatación α</dt><dd class="col-5">{{ '%.2e'|format(params.alpha) }} 1/°C</dd>
+            <dt class="col-7">Distancia entre sensores h</dt><dd class="col-5">{{ '%.0f'|format(params.h) }} m</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mt-1">
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Gradiente térmico dT/dy</h5>
+          <canvas id="chartGrad" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Momento térmico M(x)</h5>
+          <canvas id="chartM" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mt-4">
+    <div class="card-body">
+      <h5 class="card-title">Tabla de datos</h5>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>x (m)</th>
+              <th>T top (°C)</th>
+              <th>T bot (°C)</th>
+              <th>T avg (°C)</th>
+              <th>dT/dy (°C/m)</th>
+              <th>κ (1/m)</th>
+              <th>M (N·m/m)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+            <tr>
+              <td>{{ r.x }}</td>
+              <td>{{ r.Ttop }}</td>
+              <td>{{ r.Tbot }}</td>
+              <td>{{ r.Tavg }}</td>
+              <td>{{ r.dTdy }}</td>
+              <td>{{ '%.2e'|format(r.kappa) }}</td>
+              <td>{{ "{:,}".format(r.M) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const labels = {{ chart_labels|safe }};
+  const ttop = {{ chart_ttop|safe }};
+  const tbot = {{ chart_tbot|safe }};
+  const dTdy = {{ chart_dTdy|safe }};
+  const M = {{ chart_M|safe }};
+
+  new Chart(document.getElementById('chartTemp'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {label: 'T superior', data: ttop, tension: 0.2},
+        {label: 'T inferior', data: tbot, tension: 0.2}
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { title: { display: true, text: 'x (m)'} },
+        y: { title: { display: true, text: 'Temperatura (°C)'} }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartGrad'), {
+    type: 'line',
+    data: { labels, datasets: [{label: 'dT/dy (°C/m)', data: dTdy, tension: 0.2}]},
+    options: {
+      responsive: true,
+      scales: { x: { title: { display: true, text: 'x (m)' } }, y: { title: { display: true, text: 'dT/dy (°C/m)' } } }
+    }
+  });
+
+  new Chart(document.getElementById('chartM'), {
+    type: 'line',
+    data: { labels, datasets: [{label: 'M (N·m/m)', data: M, tension: 0.2}]},
+    options: {
+      responsive: true,
+      scales: { x: { title: { display: true, text: 'x (m)' } }, y: { title: { display: true, text: 'M (N·m/m)' } } }
+    }
+  });
+</script>
+{% endblock %}

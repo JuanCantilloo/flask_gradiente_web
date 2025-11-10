@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Inicio · Gradiente térmico{% endblock %}
+{% block content %}
+<div class="container py-4">
+
+  <!-- Encabezado -->
+  <h1 class="display-5 fw-bold mb-3 text-center">Estudio del Gradiente Térmico en una Viga Metálica</h1>
+  <p class="lead text-center mb-5">
+    Este proyecto analiza los efectos del gradiente térmico en una viga metálica expuesta al sol, utilizando el método de
+    <strong>derivadas finitas</strong> y la <strong>integración numérica</strong> para determinar su comportamiento estructural.
+  </p>
+
+  <!-- Introducción -->
+  <section class="mb-5">
+    <h3 class="fw-bold text-primary">1. Introducción</h3>
+    <p>
+      En estructuras metálicas expuestas al medio ambiente, como techos, puentes o cubiertas, la radiación solar puede generar diferencias
+      de temperatura entre la cara superior e inferior de una viga. Esta variación produce expansiones térmicas desiguales que originan
+      <strong>deformaciones</strong>, <strong>momentos flectores</strong> y <strong>tensiones térmicas</strong> adicionales. Si no se consideran en el diseño, pueden presentarse fisuras,
+      pandeo lateral o deformaciones permanentes. Para este estudio se utiliza el método de <strong>derivadas finitas</strong>, que permite calcular
+      la curvatura y el momento térmico a partir de mediciones discretas de temperatura.
+    </p>
+  </section>
+
+  <!-- Contexto -->
+  <section class="mb-5">
+    <h3 class="fw-bold text-primary">2. Contexto del Caso</h3>
+    <p>
+      Se analizó una viga metálica expuesta al sol, con sensores de temperatura ubicados a lo largo de su longitud. Se midieron las
+      temperaturas en la <strong>cara superior (T<sub>top</sub>)</strong> y la <strong>cara inferior (T<sub>bot</sub>)</strong> en cinco posiciones.
+    </p>
+    <ul>
+      <li>Distancia entre mediciones: 1 m</li>
+      <li>Espesor: 0.30 m</li>
+      <li>Ancho considerado: 1.00 m</li>
+      <li>Módulo de elasticidad: 210×10⁹ Pa</li>
+      <li>Coeficiente de dilatación térmica: 12×10⁻⁶ /°C</li>
+    </ul>
+  </section>
+
+  <!-- Metodología -->
+  <section class="mb-5">
+    <h3 class="fw-bold text-primary">3. Metodología</h3>
+    <p>
+      El método de derivadas finitas permitió calcular la <strong>curvatura térmica (κ)</strong> y el <strong>momento flector térmico (M)</strong> mediante valores discretos.
+      Además, se aplicaron técnicas de <strong>integración numérica</strong> (Regla del Trapecio y Regla de Simpson 1/3) para determinar la temperatura promedio
+      a lo largo de la viga, modelando la función de distribución de temperatura:
+    </p>
+    <p class="text-center fst-italic">T(x) = 30 + 5x² · e<sup>−x/2</sup></p>
+  </section>
+
+  <!-- Cuadro comparativo -->
+  <section class="mb-5">
+    <h3 class="fw-bold text-primary">4. Cuadro comparativo: Diferenciación Numérica vs. Integración Numérica</h3>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped align-middle">
+        <thead class="table-light">
+          <tr>
+            <th style="width:22%">Aspecto</th>
+            <th style="width:39%">Diferenciación Numérica</th>
+            <th style="width:39%">Integración Numérica</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Concepto Matemático</strong></td>
+            <td>Aproxima la <strong>derivada</strong> (pendiente) de una función f(x) en un punto específico.</td>
+            <td>Aproxima la <strong>integral definida</strong> (área bajo la curva) de f(x) en un intervalo [a, b].</td>
+          </tr>
+          <tr>
+            <td><strong>Aplicación Principal</strong></td>
+            <td>Determinar la <strong>tasa de cambio</strong> o la <strong>sensibilidad</strong> de una variable respecto a otra.</td>
+            <td>Determinar la <strong>suma acumulada</strong>, el <strong>valor total</strong> o el <strong>valor promedio</strong> de una variable en un rango.</td>
+          </tr>
+          <tr>
+            <td><strong>Métodos Típicos</strong></td>
+            <td>Fórmulas de <strong>Derivadas Finitas</strong> (hacia adelante, hacia atrás y centradas).</td>
+            <td><strong>Reglas de Newton–Cotes</strong> (Trapecio, Simpson 1/3, Simpson 3/8) y cuadraturas de Gauss.</td>
+          </tr>
+          <tr>
+            <td><strong>Contexto del Caso (Gradiente Térmico)</strong></td>
+            <td>Calcular la <strong>tasa de cambio de la temperatura</strong> respecto a la posición (dT/dx). Esto define el <strong>gradiente térmico</strong>, clave para el <strong>flujo de calor</strong> (Ley de Fourier).</td>
+            <td>Calcular la <strong>temperatura promedio (Tprom)</strong> o la <strong>energía térmica total</strong> de la viga integrando T(x) sobre la longitud L.</td>
+          </tr>
+          <tr>
+            <td><strong>Propagación del Error</strong></td>
+            <td>Es sensible al <strong>ruido</strong> en los datos: los errores pequeños se magnifican al diferenciar (magnificación).</td>
+            <td>Tiende a ser un proceso de <strong>suavizado</strong>: los errores aleatorios se promedian y, a menudo, se atenúan.</td>
+          </tr>
+          <tr>
+            <td><strong>Dependencia del Intervalo</strong></td>
+            <td>Se enfoca en un <strong>punto local</strong> (x<sub>i</sub>) o en un intervalo muy pequeño (h).</td>
+            <td>Requiere de todo el <strong>intervalo global</strong> [a, b] para calcular un valor único.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Resultados y conclusiones -->
+  <section class="mb-5">
+    <h3 class="fw-bold text-primary">5. Resultados y Conclusiones</h3>
+    <p>
+      La viga tiende a curvarse hacia abajo debido a que la cara superior alcanza mayores temperaturas. El momento térmico máximo se produce
+      donde la diferencia T<sub>top</sub> − T<sub>bot</sub> es mayor (x = 0 m). Los esfuerzos térmicos (≈16–31 MPa) deben considerarse junto con las
+      cargas mecánicas. Se recomiendan <strong>juntas de expansión térmica</strong>, <strong>pinturas reflectivas</strong> y <strong>ventilación/protección solar</strong>.
+    </p>
+  </section>
+
+  <!-- Botones de navegación -->
+  <div class="text-center mt-4">
+    <a href="{{ url_for('caso1') }}" class="btn btn-primary btn-lg mx-2">Ver Caso 1 · Derivadas Finitas</a>
+    <a href="{{ url_for('caso2') }}" class="btn btn-outline-primary btn-lg mx-2">Ver Caso 2 · Integración Numérica</a>
+    <a href="https://drive.google.com/file/d/1Z-3POOPbG9yQYZ8lElwDlbXQ-SjJjrHo/view?usp=sharing" 
+   class="btn btn-primary btn-lg mx-2" 
+   target="_blank" 
+   rel="noopener noreferrer">
+   Infografía de los casos
+</a>
+
+  </div>
+
+</div>
+{% endblock %}
